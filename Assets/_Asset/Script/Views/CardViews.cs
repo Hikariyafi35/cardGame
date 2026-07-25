@@ -134,9 +134,19 @@ public class CardViews : MonoBehaviour
         
         if (targetHealth != null)
         {
+            // --- TAMBAHKAN PEMANGGILAN ANIMASI PLAYER DI SINI ---
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
             // Cek tipe kartu
             if (Card.Type == CardType.Attack)
             {
+                // --- TAMBAHKAN PEMANGGILAN ANIMASI PLAYER DI SINI ---
+                if (player != null)
+                {
+                    Animator playerAnim = player.GetComponent<Animator>();
+                    if (playerAnim != null) playerAnim.SetTrigger("attack");
+                }
+                // ----------------------------------------------------
+
                 targetHealth.TakeDamage(Card.Damage); 
             }
             else if (Card.Type == CardType.Buff)

@@ -71,6 +71,8 @@ public class EnemyBrain : MonoBehaviour
 
         if (currentIntent == EnemyIntent.Attack)
         {
+            Animator anim = GetComponent<Animator>();
+            if (anim != null) anim.SetTrigger("attack");
             // Animasi menyerang maju mundur
             Vector3 originalPos = transform.position;
             transform.DOMoveX(originalPos.x - 1f, 0.2f).SetLoops(2, LoopType.Yoyo);

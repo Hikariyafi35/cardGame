@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Lightning Sword
   m_EditorClassIdentifier: 
   <Type>k__BackingField: 0
-  <Description>k__BackingField: deal 4 damage and change to stun enemy
+  <Description>k__BackingField: deal 6 damage enemy
   <Mana>k__BackingField: 3
   <Damage>k__BackingField: 6
   <HealAmount>k__BackingField: 0

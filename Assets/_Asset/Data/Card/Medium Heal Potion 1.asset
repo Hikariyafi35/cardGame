@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e19b223b9277b4b439f74f9b69def19f, type: 3}
-  m_Name: Heal
+  m_Name: Medium Heal Potion 1
   m_EditorClassIdentifier: 
   <Type>k__BackingField: 1
-  <Description>k__BackingField: add 10 HP
+  <Description>k__BackingField: add 5 HP
   <Mana>k__BackingField: 2
   <Damage>k__BackingField: 0
-  <HealAmount>k__BackingField: 10
+  <HealAmount>k__BackingField: 5
   <ShieldAmount>k__BackingField: 0
-  <Image>k__BackingField: {fileID: 21300000, guid: 4aae6414de506e94eacf0d866a8088b3, type: 3}
+  <Image>k__BackingField: {fileID: 21300000, guid: e860b351bf061094ca4b65c34a1a477d, type: 3}

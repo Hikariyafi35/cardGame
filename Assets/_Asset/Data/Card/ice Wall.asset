@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ice Wall
   m_EditorClassIdentifier: 
   <Type>k__BackingField: 0
-  <Description>k__BackingField: Block enemy attack
+  <Description>k__BackingField: Summon ice wal to enemy and deal 10 damage
   <Mana>k__BackingField: 5
   <Damage>k__BackingField: 10
   <HealAmount>k__BackingField: 0

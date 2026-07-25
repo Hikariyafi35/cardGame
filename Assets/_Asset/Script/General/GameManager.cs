@@ -9,6 +9,7 @@ public class GameManager : Singelton<GameManager>
 
     private void Start()
     {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayBGM("bgm");
         // Pastikan kedua layar UI dimatikan saat game baru dimulai
         if (winCanvas != null) winCanvas.SetActive(false);
         if (loseCanvas != null) loseCanvas.SetActive(false);
@@ -17,6 +18,7 @@ public class GameManager : Singelton<GameManager>
     public void GameOver()
     {
         Debug.Log("--- GAME OVER --- Pemain telah dikalahkan.");
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX("lose");
         
         // Nyalakan UI Lose
         if (loseCanvas != null) loseCanvas.SetActive(true);
@@ -29,6 +31,8 @@ public class GameManager : Singelton<GameManager>
         if (enemies.Length <= 1) 
         {
             Debug.Log("--- VICTORY --- Semua musuh telah dikalahkan!");
+
+            if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX("win");
             
             // Nyalakan UI Win
             if (winCanvas != null) winCanvas.SetActive(true);

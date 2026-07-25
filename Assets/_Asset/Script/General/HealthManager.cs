@@ -25,6 +25,7 @@ public class HealthManager : MonoBehaviour
     // Fungsi untuk menambah darah (Heal)
     public void Heal(int amount)
     {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX("heal");
         currentHP += amount;
         if (currentHP > maxHP) currentHP = maxHP; // Darah tidak boleh melebihi Max HP
         UpdateUI();
@@ -33,6 +34,7 @@ public class HealthManager : MonoBehaviour
     // Fungsi untuk menambah pelindung (Shield)
     public void AddShield(int amount)
     {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX("shield");
         currentShield += amount;
         UpdateUI();
     }
@@ -48,6 +50,7 @@ public class HealthManager : MonoBehaviour
     // Logika Take Damage yang diperbarui
     public void TakeDamage(int damage)
     {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX("Hit");
         // 1. Coba tahan pakai Shield dulu
         if (currentShield > 0)
         {
