@@ -1,39 +1,93 @@
 using System.Collections;
 using UnityEngine;
-using DG.Tweening; // Untuk animasi serangan
+using UnityEngine.UI; // Untuk Image UI
+using TMPro; // Untuk teks angka
+using DG.Tweening; 
+
+// Enum untuk tipe niat musuh
+public enum EnemyIntent { Attack, Defend }
 
 public class EnemyBrain : MonoBehaviour
 {
-    [Header("Enemy Stats")]
-    public int attackDamage = 5; // Jumlah damage yang diberikan musuh
+    [Header("Intent UI")]
+    public Image intentIcon;      // Masukkan UI Image untuk ikon di sini
+    public TMP_Text intentText;   // Masukkan UI Text untuk angka di sini
+    public Sprite attackSprite;   // Masukkan sprite pedang/tangan menyerang
+    public Sprite defendSprite;   // Masukkan sprite tameng/tangan bertahan
 
-    // Fungsi ini akan dipanggil oleh TurnManager
-    public IEnumerator TakeTurn()
+    [Header("Intent Stats (Min/Max)")]
+    public int minAttack = 3;
+    public int maxAttack = 7;
+    public int minDefend = 4;
+    public int maxDefend = 8;
+
+    private EnemyIntent currentIntent;
+    private int intentValue;
+    private HealthManager healthManager;
+
+    private void Awake()
     {
-        Debug.Log($"{gameObject.name} bersiap menyerang...");
+        healthManager = GetComponent<HealthManager>();
+    }
 
-        // 1. Animasi ancang-ancang: Musuh maju sedikit ke arah kiri (asumsi player di kiri)
-        Vector3 originalPos = transform.position;
-        transform.DOMoveX(originalPos.x - 1f, 0.2f).SetLoops(2, LoopType.Yoyo);
+    // Fungsi untuk merencanakan aksi di giliran berikutnya
+    public void GenerateNextIntent()
+    {
+        // Acak antara 0 (Attack) dan 1 (Defend)
+        int randomChoice = Random.Range(0, 2); 
 
-        // Tunggu sebentar sampai animasi maju selesai
-        yield return new WaitForSeconds(0.3f); 
-
-        // 2. Cari Player dan berikan damage
-        // Pastikan objek Player-mu sudah diberi Tag "Player" di Inspector!
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        
-        if (player != null)
+        if (randomChoice == 0)
         {
-            HealthManager playerHealth = player.GetComponent<HealthManager>();
-            if (playerHealth != null)
-            {
-                Debug.Log($"{gameObject.name} menyerang Player dengan {attackDamage} damage!");
-                playerHealth.TakeDamage(attackDamage);
-            }
+            currentIntent = EnemyIntent.Attack;
+            intentValue = Random.Range(minAttack, maxAttack + 1);
+            if (intentIcon != null) intentIcon.sprite = attackSprite;
+        }
+        else
+        {
+            currentIntent = EnemyIntent.Defend;
+            intentValue = Random.Range(minDefend, maxDefend + 1);
+            if (intentIcon != null) intentIcon.sprite = defendSprite;
         }
 
-        // 3. Jeda sejenak sebelum giliran musuh benar-benar selesai
-        yield return new WaitForSeconds(0.7f);
+        if (intentText != null) intentText.text = intentValue.ToString();
+        
+        Debug.Log($"{gameObject.name} berencana untuk {currentIntent} sebesar {intentValue}");
+    }
+
+    // Fungsi eksekusi yang dipanggil TurnManager
+    public IEnumerator TakeTurn()
+    {
+        Debug.Log($"{gameObject.name} mengeksekusi aksinya!");
+
+        if (currentIntent == EnemyIntent.Attack)
+        {
+            // Animasi menyerang maju mundur
+            Vector3 originalPos = transform.position;
+            transform.DOMoveX(originalPos.x - 1f, 0.2f).SetLoops(2, LoopType.Yoyo);
+            yield return new WaitForSeconds(0.3f); 
+
+            // Cari Player dan berikan damage
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null)
+            {
+                HealthManager playerHealth = player.GetComponent<HealthManager>();
+                if (playerHealth != null) playerHealth.TakeDamage(intentValue);
+            }
+        }
+        else if (currentIntent == EnemyIntent.Defend)
+        {
+            // Animasi bertahan (membesar sedikit lalu mengecil)
+            transform.DOPunchScale(new Vector3(0.2f, 0.2f, 0.0f), 0.3f, 5);
+            yield return new WaitForSeconds(0.3f);
+            
+            // Tambahkan shield ke dirinya sendiri
+            if (healthManager != null) healthManager.AddShield(intentValue);
+        }
+
+        // Tunggu sebentar setelah mengeksekusi
+        yield return new WaitForSeconds(0.5f);
+        
+        // PENTING: Segera buat rencana niat baru untuk giliran berikutnya!
+        GenerateNextIntent(); 
     }
 }

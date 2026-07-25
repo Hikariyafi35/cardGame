@@ -9,9 +9,18 @@ public class TurnManager : Singelton<TurnManager>
 
     private IEnumerator Start()
     {
-        // Tunggu sebentar agar DeckManager selesai menyiapkan kartu
+        // Tunggu sebentar agar objek termuat sepenuhnya
         yield return new WaitForSeconds(0.1f); 
         
+        // --- TAMBAHKAN BAGIAN INI ---
+        // Suruh semua musuh memikirkan aksi pertamanya di awal game
+        EnemyBrain[] enemies = FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None);
+        foreach (EnemyBrain enemy in enemies)
+        {
+            if (enemy != null) enemy.GenerateNextIntent();
+        }
+        // ---------------------------
+
         // Setelah aman, baru mulai giliran pemain
         StartPlayerTurn();
     }
