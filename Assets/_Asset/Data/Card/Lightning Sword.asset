@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19b223b9277b4b439f74f9b69def19f, type: 3}
   m_Name: Lightning Sword
   m_EditorClassIdentifier: 
+  <Type>k__BackingField: 0
   <Description>k__BackingField: deal 4 damage and change to stun enemy
   <Mana>k__BackingField: 3
+  <Damage>k__BackingField: 10
+  <HealAmount>k__BackingField: 0
+  <ShieldAmount>k__BackingField: 0
   <Image>k__BackingField: {fileID: 21300000, guid: 1845eb18f0426094bbb4d662c20e603d, type: 3}

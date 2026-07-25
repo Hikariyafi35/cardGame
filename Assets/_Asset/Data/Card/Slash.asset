@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19b223b9277b4b439f74f9b69def19f, type: 3}
   m_Name: Slash
   m_EditorClassIdentifier: 
+  <Type>k__BackingField: 0
   <Description>k__BackingField: Deal 1 damage
   <Mana>k__BackingField: 1
+  <Damage>k__BackingField: 2
+  <HealAmount>k__BackingField: 0
+  <ShieldAmount>k__BackingField: 0
   <Image>k__BackingField: {fileID: 21300000, guid: a1f578620f5ef84488cef3c3dc2d2dd5, type: 3}

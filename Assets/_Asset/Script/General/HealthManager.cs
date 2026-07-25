@@ -104,6 +104,20 @@ public class HealthManager : MonoBehaviour
     private void Die()
     {
         Debug.Log($"{gameObject.name} telah dikalahkan!");
+
+        // --- TAMBAHKAN BAGIAN INI UNTUK MEMANGGIL UI ---
+        // Lapor ke GameManager berdasarkan Tag objek yang mati
+        if (gameObject.CompareTag("Player"))
+        {
+            GameManager.Instance.GameOver();
+        }
+        else if (gameObject.CompareTag("Enemy"))
+        {
+            GameManager.Instance.CheckWinCondition();
+        }
+        // ----------------------------------------------
+
+        // Hancurkan objek setelah jeda 0.5 detik
         Destroy(gameObject, 0.5f); 
     }
 }

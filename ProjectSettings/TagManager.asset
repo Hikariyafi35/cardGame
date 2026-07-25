@@ -48,6 +48,9 @@ TagManager:
   - name: card
     uniqueID: 1114531695
     locked: 0
+  - name: effect
+    uniqueID: 1543523235
+    locked: 0
   m_RenderingLayers:
   - Default
   - Light Layer 1
