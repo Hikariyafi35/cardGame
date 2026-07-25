@@ -32,6 +32,8 @@ Due to the strict 7-day timebox, I made a conscious decision to prioritize a rob
 *   **Deck Progression (Drafting Screen):** I would build a post-combat reward UI (Stretch Goal) where the player can choose to add 1 of 3 randomized cards to their `startingDeckData`, enabling true roguelike deckbuilding progression between stages.
 *   **Object Pooling:** Currently, cards and hit effect VFX are instantiated and destroyed at runtime. I would implement an Object Pool pattern to reuse these assets to improve garbage collection performance.
 *   **Vector Art Integration:** I would replace the remaining placeholder UI frames and background assets with custom stylized vector graphics to finalize the visual identity of the project.
+*   **Core UI Flow & Application Control:** The current build launches directly into the combat prototype. I would implement standard game flow UI, including a Main Menu, a Pause menu, and a graceful Quit button to provide a complete user experience.\
+*   **Missing Exit Functionality:** Because standard UI flows were scoped out, there is currently no in-game option to quit. Players must force close the application using `Alt + F4` or the Task Manager.
 
 ## Known Issues
 *   **Incomplete Minimum Deliverable:** As noted above, the run-based structure across multiple stages and deck progression mechanics were scoped out to ensure the core combat loop was stable and playable within the time limit.
