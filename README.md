@@ -1,5 +1,3 @@
-# cardGame
-
 # Card Medieval
 
 ## Game Overview
@@ -19,7 +17,8 @@ The player must survive and eliminate all enemies on the screen by carefully bal
 ## Technical Decisions
 Throughout the 7-day development period, I prioritized creating a robust foundation and a polished "game feel" over expanding content. Here are the key technical choices:
 
-*   **Singleton Architecture:** I utilized a generic abstract `Singelton<T>` pattern for core managers (`GameManager`, `AudioManager`, `TurnManager`, `DeckManager`). This allowed for rapid prototyping and easy global access to core game states without the overhead of complex dependency injection frameworks, which fits the strict timebox.
+*   **Version Control Workflow:** Active development and iterative commits were deliberately tracked on the `prototyping` branch. This approach ensured a safe environment for rapid iteration and testing without polluting the main branch during the strict 7-day timebox.
+*   **Singleton Architecture:** I utilized a generic abstract `Singelton<T>` pattern for core managers (`GameManager`, `AudioManager`, `TurnManager`, `DeckManager`). This allowed for rapid prototyping and easy global access to core game states without the overhead of complex dependency injection frameworks.
 *   **Centralized Combat Logic:** The `HealthManager` acts as the single source of truth for damage calculation, shield mitigation, UI updates, and triggering VFX/SFX/Animations. By centralizing this, cards and enemy AI only need to call `TakeDamage()` or `AddShield()`, keeping their respective scripts clean and preventing duplicated logic.
 *   **State-Driven Turns via Coroutines:** The `TurnManager` uses enums for state control (`PlayerTurn`, `EnemyTurn`) and Coroutines to sequentially execute enemy actions. This ensures the player cannot act during the enemy's turn and allows for natural animation pacing.
 *   **Procedural Animation over Animator Bloat:** I heavily integrated **DOTween** for UI and transform animations (e.g., card hovering, scaling upon creation, screen shake on damage, and enemy attack lunges). This drastically reduced the complexity of Unity's Animator state machines while providing immediate, snappy feedback.
