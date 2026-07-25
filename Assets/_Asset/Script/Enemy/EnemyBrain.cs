@@ -33,6 +33,7 @@ public class EnemyBrain : MonoBehaviour
     // Fungsi untuk merencanakan aksi di giliran berikutnya
     public void GenerateNextIntent()
     {
+        if (!this.enabled) return;
         // Acak antara 0 (Attack) dan 1 (Defend)
         int randomChoice = Random.Range(0, 2); 
 
@@ -55,9 +56,18 @@ public class EnemyBrain : MonoBehaviour
     }
 
     // Fungsi eksekusi yang dipanggil TurnManager
+    // Fungsi eksekusi yang dipanggil TurnManager
     public IEnumerator TakeTurn()
     {
+        if (!this.enabled) yield break;
         Debug.Log($"{gameObject.name} mengeksekusi aksinya!");
+
+        // --- BUG FIX: RESET SHIELD MUSUH DI AWAL GILIRANNYA ---
+        if (healthManager != null)
+        {
+            healthManager.ResetShield();
+        }
+        // ------------------------------------------------------
 
         if (currentIntent == EnemyIntent.Attack)
         {
@@ -80,14 +90,14 @@ public class EnemyBrain : MonoBehaviour
             transform.DOPunchScale(new Vector3(0.2f, 0.2f, 0.0f), 0.3f, 5);
             yield return new WaitForSeconds(0.3f);
             
-            // Tambahkan shield ke dirinya sendiri
+            // Tambahkan shield ke dirinya sendiri (tidak akan menumpuk dari giliran sebelumnya)
             if (healthManager != null) healthManager.AddShield(intentValue);
         }
 
         // Tunggu sebentar setelah mengeksekusi
         yield return new WaitForSeconds(0.5f);
         
-        // PENTING: Segera buat rencana niat baru untuk giliran berikutnya!
+        // Buat rencana niat baru untuk giliran berikutnya
         GenerateNextIntent(); 
     }
 }

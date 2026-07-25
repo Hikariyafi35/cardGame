@@ -10,9 +10,11 @@ public class HealthManager : MonoBehaviour
     private int currentShield; // Tambahkan variabel pelindung
 
     [Header("UI & Effects")]
-    public TMP_Text hpText; 
+    public TMP_Text hpText;
     public GameObject hitEffectPrefab; 
 
+    [Header("Animation")]
+    public Animator animator;
     private void Start()
     {
         currentHP = maxHP;
@@ -66,6 +68,7 @@ public class HealthManager : MonoBehaviour
         {
             currentHP -= damage;
             if (currentHP < 0) currentHP = 0; 
+            if (animator != null) animator.SetTrigger("Hurt");
             
             // --- EFEK VISUAL HANYA JIKA TEMBUS KE HP ---
             transform.DOComplete(); 
@@ -105,8 +108,27 @@ public class HealthManager : MonoBehaviour
     {
         Debug.Log($"{gameObject.name} telah dikalahkan!");
 
-        // --- TAMBAHKAN BAGIAN INI UNTUK MEMANGGIL UI ---
-        // Lapor ke GameManager berdasarkan Tag objek yang mati
+        if (animator != null) animator.SetTrigger("Die");
+
+        // --- BUG FIX: MATIKAN FUNGSI MUSUH SAAT MATI ---
+        
+        // 1. Matikan Collider agar tidak bisa lagi diklik/ditarget oleh kartu pemain
+        Collider col = GetComponent<Collider>();
+        if (col != null) col.enabled = false;
+
+        // 2. Hentikan otak AI musuh agar tidak bisa menyerang atau menambah shield
+        EnemyBrain brain = GetComponent<EnemyBrain>();
+        if (brain != null)
+        {
+            brain.StopAllCoroutines(); // Hentikan aksi yang mungkin sedang berjalan
+            brain.enabled = false;     // Matikan skrip seutuhnya
+            
+            // Sembunyikan UI Niat (Intent) musuh karena dia sudah mati
+            if (brain.intentIcon != null) brain.intentIcon.gameObject.SetActive(false);
+            if (brain.intentText != null) brain.intentText.gameObject.SetActive(false);
+        }
+        // -----------------------------------------------
+
         if (gameObject.CompareTag("Player"))
         {
             GameManager.Instance.GameOver();
@@ -115,9 +137,8 @@ public class HealthManager : MonoBehaviour
         {
             GameManager.Instance.CheckWinCondition();
         }
-        // ----------------------------------------------
+        gameObject.tag = "Untagged";
 
-        // Hancurkan objek setelah jeda 0.5 detik
-        Destroy(gameObject, 0.5f); 
+        //Destroy(gameObject, 1.5f); 
     }
 }
