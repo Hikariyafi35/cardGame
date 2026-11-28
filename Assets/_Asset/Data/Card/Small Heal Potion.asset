@@ -13,9 +13,18 @@ MonoBehaviour:
   m_Name: Small Heal Potion
   m_EditorClassIdentifier: 
   <Type>k__BackingField: 1
-  <Description>k__BackingField: add 2 HP
-  <Mana>k__BackingField: 2
+  <Description>k__BackingField: Heal 6 HP.
+  <Mana>k__BackingField: 1
   <Damage>k__BackingField: 0
-  <HealAmount>k__BackingField: 2
+  <HealAmount>k__BackingField: 6
   <ShieldAmount>k__BackingField: 0
   <Image>k__BackingField: {fileID: 21300000, guid: cac7a724f6be2fa438aac58a1fcee4d2, type: 3}
+  <TargetType>k__BackingField: 2
+  <Rarity>k__BackingField: 1
+  <MultiHitCount>k__BackingField: 1
+  <DrawCards>k__BackingField: 0
+  <GainMana>k__BackingField: 0
+  <GainStrength>k__BackingField: 0
+  <ApplyVulnerable>k__BackingField: 0
+  <ApplyWeak>k__BackingField: 0
+  <Exhaust>k__BackingField: 0

@@ -13,9 +13,18 @@ MonoBehaviour:
   m_Name: Large Heal Potion
   m_EditorClassIdentifier: 
   <Type>k__BackingField: 1
-  <Description>k__BackingField: add 10 HP
+  <Description>k__BackingField: Heal 18 HP. Exhaust.
   <Mana>k__BackingField: 2
   <Damage>k__BackingField: 0
-  <HealAmount>k__BackingField: 10
+  <HealAmount>k__BackingField: 18
   <ShieldAmount>k__BackingField: 0
   <Image>k__BackingField: {fileID: 21300000, guid: 2e3df574a1016974f9057e463b99fadd, type: 3}
+  <TargetType>k__BackingField: 2
+  <Rarity>k__BackingField: 3
+  <MultiHitCount>k__BackingField: 1
+  <DrawCards>k__BackingField: 0
+  <GainMana>k__BackingField: 0
+  <GainStrength>k__BackingField: 0
+  <ApplyVulnerable>k__BackingField: 0
+  <ApplyWeak>k__BackingField: 0
+  <Exhaust>k__BackingField: 1

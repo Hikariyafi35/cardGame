@@ -13,9 +13,18 @@ MonoBehaviour:
   m_Name: Medium Heal Potion 1
   m_EditorClassIdentifier: 
   <Type>k__BackingField: 1
-  <Description>k__BackingField: add 5 HP
+  <Description>k__BackingField: Heal 10 HP and gain 5 Shield.
   <Mana>k__BackingField: 2
   <Damage>k__BackingField: 0
-  <HealAmount>k__BackingField: 5
-  <ShieldAmount>k__BackingField: 0
+  <HealAmount>k__BackingField: 10
+  <ShieldAmount>k__BackingField: 5
   <Image>k__BackingField: {fileID: 21300000, guid: e860b351bf061094ca4b65c34a1a477d, type: 3}
+  <TargetType>k__BackingField: 2
+  <Rarity>k__BackingField: 2
+  <MultiHitCount>k__BackingField: 1
+  <DrawCards>k__BackingField: 0
+  <GainMana>k__BackingField: 0
+  <GainStrength>k__BackingField: 0
+  <ApplyVulnerable>k__BackingField: 0
+  <ApplyWeak>k__BackingField: 0
+  <Exhaust>k__BackingField: 0

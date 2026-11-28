@@ -12,10 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19b223b9277b4b439f74f9b69def19f, type: 3}
   m_Name: ice Wall
   m_EditorClassIdentifier: 
-  <Type>k__BackingField: 0
-  <Description>k__BackingField: Summon ice wal to enemy and deal 10 damage
-  <Mana>k__BackingField: 5
-  <Damage>k__BackingField: 10
+  <Type>k__BackingField: 1
+  <Description>k__BackingField: Gain 12 Shield and draw 1 card.
+  <Mana>k__BackingField: 2
+  <Damage>k__BackingField: 0
   <HealAmount>k__BackingField: 0
-  <ShieldAmount>k__BackingField: 0
+  <ShieldAmount>k__BackingField: 12
   <Image>k__BackingField: {fileID: 21300000, guid: f4ef286c43e3f9341b98740f588efce6, type: 3}
+  <TargetType>k__BackingField: 2
+  <Rarity>k__BackingField: 2
+  <MultiHitCount>k__BackingField: 1
+  <DrawCards>k__BackingField: 1
+  <GainMana>k__BackingField: 0
+  <GainStrength>k__BackingField: 0
+  <ApplyVulnerable>k__BackingField: 0
+  <ApplyWeak>k__BackingField: 0
+  <Exhaust>k__BackingField: 0

@@ -4,77 +4,135 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Splines;
 
-
 public class HandView : MonoBehaviour
 {
     [SerializeField] private SplineContainer splineContainer;
-    private readonly List<CardViews> cards = new(); //list drawed card on hand
+    private readonly List<CardViews> cards = new List<CardViews>();
+
+    public int CardCount => cards.Count;
+
     public IEnumerator AddCard(CardViews cardView)
     {
-        cards.Add(cardView);// Masukkan kartu baru ke daftar.
-        yield return UpdateCardPosition(0.15f);// Jalankan fungsi penataan posisi kartu.
+        if (cardView == null) yield break;
+        cards.Add(cardView);
+        yield return UpdateCardPosition(0.16f);
     }
+
+    public void RefreshLayout(float duration = 0.16f)
+    {
+        if (gameObject.activeInHierarchy)
+        {
+            StartCoroutine(UpdateCardPosition(duration));
+        }
+    }
+
+    public void RefreshCardDisplays()
+    {
+        cards.RemoveAll(item => item == null);
+        for (int i = 0; i < cards.Count; i++)
+        {
+            cards[i].RefreshVisualState();
+        }
+    }
+
+    public bool HasAnyPlayableCard()
+    {
+        if (ManaManager.Instance == null) return cards.Count > 0;
+        for (int i = 0; i < cards.Count; i++)
+        {
+            if (cards[i] != null && cards[i].Card != null && ManaManager.Instance.CanAfford(cards[i].Card.Mana))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private IEnumerator UpdateCardPosition(float duration)
     {
-        if (cards.Count == 0) yield break;
+        cards.RemoveAll(item => item == null);
+        if (cards.Count == 0 || splineContainer == null) yield break;
 
-        // cardSpacing: Jarak antar kartu. Semakin banyak kartu, jarak ini bisa dikecilkan.
-        float cardSpacing = 1f / 10f;
-        // Titik 0.5f adalah tepat di TENGAH garis Spline. 
-        // Rumus ini memastikan susunan kartu selalu berada di tengah lengkungan.
-        float firstCardPosition = 0.5f - (cards.Count - 1) * cardSpacing / 2;
+        // Comfortable hand fan: 5 cards show titles clearly, smoothly compresses up to 10 cards
+        float cardSpacing = Mathf.Min(1f / 6.5f, 0.88f / Mathf.Max(1, cards.Count));
+        float firstCardPosition = 0.5f - (cards.Count - 1) * cardSpacing / 2f;
         Spline spline = splineContainer.Spline;
 
         for (int i = 0; i < cards.Count; i++)
         {
-            // Menghitung posisi (p) untuk kartu ke-i di sepanjang garis lengkung.
-            float p = firstCardPosition + i * cardSpacing;
+            if (cards[i] == null) continue;
 
-            // Mengambil koordinat 3D dari titik lengkung tersebut.
+            float p = Mathf.Clamp01(firstCardPosition + i * cardSpacing);
             Vector3 splinePosition = spline.EvaluatePosition(p);
             Vector3 forward = spline.EvaluateTangent(p);
             Vector3 up = spline.EvaluateUpVector(p);
 
-            // Menghitung rotasi agar kartu miring mengikuti lengkungan garis.
             Quaternion rotation = Quaternion.LookRotation(-up, Vector3.Cross(-up, forward).normalized);
+            Vector3 targetPos = splinePosition + transform.position + (0.02f * i * Vector3.back);
 
-            // --- Animasi DOTween ---
-            // DOMove: Menggerakkan kartu ke posisi baru dengan tambahan sedikit sumbu Z (Vector3.back) 
-            // agar kartu yang ditarik lebih akhir menumpuk di atas kartu sebelumnya.
-            cards[i].transform.DOMove(splinePosition + transform.position + 0.01f * i * Vector3.back, duration);
-            // DORotate: Memutar kartu agar miring sesuai lengkungan.
-            cards[i].transform.DORotate(rotation.eulerAngles, duration);
+            cards[i].SetRestingSortingOrder(i * 2);
+            cards[i].transform.DOKill();
+            cards[i].transform.DOMove(targetPos, duration).SetEase(Ease.OutCubic);
+            cards[i].transform.DORotate(rotation.eulerAngles, duration).SetEase(Ease.OutCubic);
+            cards[i].transform.DOScale(Vector3.one * 0.5f, duration).SetEase(Ease.OutCubic);
         }
+
         yield return new WaitForSeconds(duration);
     }
-    // Fungsi ini dipanggil oleh kartu sesaat sebelum ia dihancurkan
+
     public void RemoveCard(CardViews cardToRemove)
     {
-        // GANTI 'namaListKartumu' dengan nama variabel List yang ada di skrip HandView-mu!
         if (cards.Contains(cardToRemove))
         {
             cards.Remove(cardToRemove);
-            
-            // Hapus juga data yang null / kosong (tindakan pencegahan ekstra)
             cards.RemoveAll(item => item == null);
-            
-            // Tata ulang sisa kartu yang ada di tangan agar tidak bolong
-            StartCoroutine(UpdateCardPosition(0.15f));
+            RefreshLayout(0.15f);
         }
     }
-    // Membuang semua kartu di tangan saat giliran berakhir
+
     public void ClearHand()
     {
-        foreach (CardViews card in cards)
+        if (CardViewHoverSystem.Instance != null) CardViewHoverSystem.Instance.Hide();
+
+        for (int i = 0; i < cards.Count; i++)
         {
+            CardViews card = cards[i];
             if (card != null)
             {
-                // Beritahu DeckManager untuk memindahkan datanya ke Discard Pile
-                DeckManager.Instance.DiscardCard(card.Card);
-                Destroy(card.gameObject);
+                if (DeckManager.Instance != null)
+                {
+                    DeckManager.Instance.DiscardCard(card.Card);
+                }
+
+                // Disable collider immediately and animate card zipping to discard corner
+                Collider col = card.GetComponent<Collider>();
+                if (col != null) col.enabled = false;
+
+                card.transform.DOKill();
+                card.transform.DOMove(new Vector3(8.5f, -4.8f, 0f), 0.22f).SetEase(Ease.InQuad);
+                card.transform.DOScale(Vector3.zero, 0.22f).OnComplete(() =>
+                {
+                    if (card != null) Destroy(card.gameObject);
+                });
             }
         }
-        
-        cards.Clear(); // Kosongkan daftar di HandView
+
+        cards.Clear();
+    }
+
+    public void ClearHandImmediate()
+    {
+        if (CardViewHoverSystem.Instance != null) CardViewHoverSystem.Instance.Hide();
+
+        for (int i = 0; i < cards.Count; i++)
+        {
+            if (cards[i] != null)
+            {
+                cards[i].transform.DOKill();
+                Destroy(cards[i].gameObject);
+            }
+        }
+
+        cards.Clear();
     }
 }

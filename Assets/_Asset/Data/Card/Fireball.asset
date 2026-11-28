@@ -13,9 +13,18 @@ MonoBehaviour:
   m_Name: Fireball
   m_EditorClassIdentifier: 
   <Type>k__BackingField: 0
-  <Description>k__BackingField: Deal 4 damage to an enemy
+  <Description>k__BackingField: Deal 7 damage to ALL enemies.
   <Mana>k__BackingField: 2
-  <Damage>k__BackingField: 4
+  <Damage>k__BackingField: 7
   <HealAmount>k__BackingField: 0
   <ShieldAmount>k__BackingField: 0
   <Image>k__BackingField: {fileID: 21300000, guid: 24e12d13b4cf6f94bbbd61f43ecbafd4, type: 3}
+  <TargetType>k__BackingField: 1
+  <Rarity>k__BackingField: 1
+  <MultiHitCount>k__BackingField: 1
+  <DrawCards>k__BackingField: 0
+  <GainMana>k__BackingField: 0
+  <GainStrength>k__BackingField: 0
+  <ApplyVulnerable>k__BackingField: 0
+  <ApplyWeak>k__BackingField: 0
+  <Exhaust>k__BackingField: 0

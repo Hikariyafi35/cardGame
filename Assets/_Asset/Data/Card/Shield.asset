@@ -13,9 +13,18 @@ MonoBehaviour:
   m_Name: Shield
   m_EditorClassIdentifier: 
   <Type>k__BackingField: 1
-  <Description>k__BackingField: absorb 10 damage
-  <Mana>k__BackingField: 2
+  <Description>k__BackingField: Gain 6 Shield.
+  <Mana>k__BackingField: 1
   <Damage>k__BackingField: 0
   <HealAmount>k__BackingField: 0
-  <ShieldAmount>k__BackingField: 10
+  <ShieldAmount>k__BackingField: 6
   <Image>k__BackingField: {fileID: 21300000, guid: 89bf7a2548b84f14491b75746b4637c7, type: 3}
+  <TargetType>k__BackingField: 2
+  <Rarity>k__BackingField: 0
+  <MultiHitCount>k__BackingField: 1
+  <DrawCards>k__BackingField: 0
+  <GainMana>k__BackingField: 0
+  <GainStrength>k__BackingField: 0
+  <ApplyVulnerable>k__BackingField: 0
+  <ApplyWeak>k__BackingField: 0
+  <Exhaust>k__BackingField: 0

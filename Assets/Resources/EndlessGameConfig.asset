@@ -1,0 +1,246 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5cad34fbba29de45a23977495c4eedb, type: 3}
+  m_Name: EndlessGameConfig
+  m_EditorClassIdentifier: 
+  starterDeck:
+  - {fileID: 11400000, guid: 20a38772341420c4da546e539669e589, type: 2}
+  - {fileID: 11400000, guid: 20a38772341420c4da546e539669e589, type: 2}
+  - {fileID: 11400000, guid: 20a38772341420c4da546e539669e589, type: 2}
+  - {fileID: 11400000, guid: 20a38772341420c4da546e539669e589, type: 2}
+  - {fileID: 11400000, guid: 66d07e0dacdaced4ebaae30df29f4382, type: 2}
+  - {fileID: 11400000, guid: 66d07e0dacdaced4ebaae30df29f4382, type: 2}
+  - {fileID: 11400000, guid: 66d07e0dacdaced4ebaae30df29f4382, type: 2}
+  - {fileID: 11400000, guid: 66d07e0dacdaced4ebaae30df29f4382, type: 2}
+  - {fileID: 11400000, guid: 4830764f4029a1449b64584a62399112, type: 2}
+  - {fileID: 11400000, guid: e33fd16af84b23f4fb54c135b3d9dbb0, type: 2}
+  rewardCardPool:
+  - {fileID: 11400000, guid: 4830764f4029a1449b64584a62399112, type: 2}
+  - {fileID: 11400000, guid: 9bc8fcea04dde0246b5f02c76eebf874, type: 2}
+  - {fileID: 11400000, guid: 0cae3c6a78c1ce64fab8fb9986e646fe, type: 2}
+  - {fileID: 11400000, guid: e33fd16af84b23f4fb54c135b3d9dbb0, type: 2}
+  - {fileID: 11400000, guid: b191758ac8438964ab3c6b0d2bf880d0, type: 2}
+  - {fileID: 11400000, guid: eacf96e9a26732340950122192e55642, type: 2}
+  - {fileID: 11400000, guid: 89e64de9c45df0d408fcd0b5f3b3a3db, type: 2}
+  - {fileID: 11400000, guid: a6cdddcce16dd3246bfca825d0aaf14a, type: 2}
+  - {fileID: 11400000, guid: 1a89501430c1fcf4190f54f99d525704, type: 2}
+  - {fileID: 11400000, guid: ebebb8c718059e646a22f5ad15645650, type: 2}
+  - {fileID: 11400000, guid: 52e6f16775ce28444b88acc437a5c4a5, type: 2}
+  enemies:
+  - enemyName: Slime
+    spriteSheet: {fileID: 2800000, guid: a71693ded501a0a49b13358017fb4db6, type: 3}
+    cellSize: 100
+    pixelsPerUnit: 20
+    visualScale: 1.05
+    isBoss: 0
+    minFloor: 1
+    baseHP: 20
+    minAttack: 4
+    maxAttack: 6
+    minDefend: 4
+    maxDefend: 6
+    behavior: 0
+    idleRow: 0
+    idleFrames: 6
+    attackRow: 2
+    attackFrames: 6
+    hurtRow: 4
+    hurtFrames: 4
+    dieRow: 5
+    dieFrames: 4
+  - enemyName: Skeleton
+    spriteSheet: {fileID: 2800000, guid: 9f77e3b6fb71e5145a49040cdfa414ea, type: 3}
+    cellSize: 100
+    pixelsPerUnit: 20
+    visualScale: 1.05
+    isBoss: 0
+    minFloor: 2
+    baseHP: 24
+    minAttack: 5
+    maxAttack: 7
+    minDefend: 5
+    maxDefend: 7
+    behavior: 2
+    idleRow: 0
+    idleFrames: 6
+    attackRow: 2
+    attackFrames: 6
+    hurtRow: 5
+    hurtFrames: 4
+    dieRow: 6
+    dieFrames: 4
+  - enemyName: Orc
+    spriteSheet: {fileID: 2800000, guid: cf05a6c3575526941ad0a8f8ae44d850, type: 3}
+    cellSize: 100
+    pixelsPerUnit: 20
+    visualScale: 1.1
+    isBoss: 0
+    minFloor: 2
+    baseHP: 28
+    minAttack: 6
+    maxAttack: 9
+    minDefend: 5
+    maxDefend: 8
+    behavior: 0
+    idleRow: 0
+    idleFrames: 6
+    attackRow: 2
+    attackFrames: 6
+    hurtRow: 4
+    hurtFrames: 4
+    dieRow: 5
+    dieFrames: 4
+  - enemyName: Skeleton Archer
+    spriteSheet: {fileID: 2800000, guid: 78fdf1180613d8046b057ffefd7b008f, type: 3}
+    cellSize: 100
+    pixelsPerUnit: 20
+    visualScale: 1.05
+    isBoss: 0
+    minFloor: 3
+    baseHP: 22
+    minAttack: 5
+    maxAttack: 8
+    minDefend: 4
+    maxDefend: 6
+    behavior: 1
+    idleRow: 0
+    idleFrames: 6
+    attackRow: 2
+    attackFrames: 9
+    hurtRow: 3
+    hurtFrames: 4
+    dieRow: 4
+    dieFrames: 4
+  - enemyName: Werewolf
+    spriteSheet: {fileID: 2800000, guid: 897fb950fc0d5a745bc38678c19c0ed7, type: 3}
+    cellSize: 100
+    pixelsPerUnit: 20
+    visualScale: 1.1
+    isBoss: 0
+    minFloor: 4
+    baseHP: 30
+    minAttack: 6
+    maxAttack: 9
+    minDefend: 4
+    maxDefend: 7
+    behavior: 1
+    idleRow: 0
+    idleFrames: 6
+    attackRow: 2
+    attackFrames: 9
+    hurtRow: 4
+    hurtFrames: 4
+    dieRow: 5
+    dieFrames: 4
+  - enemyName: Elite Orc
+    spriteSheet: {fileID: 2800000, guid: fb5c7e79175d78848845fb7d04805b2c, type: 3}
+    cellSize: 100
+    pixelsPerUnit: 20
+    visualScale: 1.18
+    isBoss: 1
+    minFloor: 5
+    baseHP: 48
+    minAttack: 8
+    maxAttack: 12
+    minDefend: 7
+    maxDefend: 11
+    behavior: 3
+    idleRow: 0
+    idleFrames: 6
+    attackRow: 3
+    attackFrames: 11
+    hurtRow: 5
+    hurtFrames: 4
+    dieRow: 6
+    dieFrames: 4
+  - enemyName: Orc Rider
+    spriteSheet: {fileID: 2800000, guid: 1700491af03c535408e012aa11885aeb, type: 3}
+    cellSize: 100
+    pixelsPerUnit: 20
+    visualScale: 1.18
+    isBoss: 1
+    minFloor: 5
+    baseHP: 52
+    minAttack: 9
+    maxAttack: 13
+    minDefend: 8
+    maxDefend: 12
+    behavior: 2
+    idleRow: 0
+    idleFrames: 6
+    attackRow: 3
+    attackFrames: 9
+    hurtRow: 6
+    hurtFrames: 4
+    dieRow: 7
+    dieFrames: 4
+  - enemyName: Werebear
+    spriteSheet: {fileID: 2800000, guid: 4297a0063823d7b439c43860b2faf099, type: 3}
+    cellSize: 100
+    pixelsPerUnit: 20
+    visualScale: 1.2
+    isBoss: 1
+    minFloor: 5
+    baseHP: 58
+    minAttack: 10
+    maxAttack: 14
+    minDefend: 8
+    maxDefend: 12
+    behavior: 3
+    idleRow: 0
+    idleFrames: 6
+    attackRow: 4
+    attackFrames: 9
+    hurtRow: 5
+    hurtFrames: 4
+    dieRow: 6
+    dieFrames: 4
+  - enemyName: Greatsword Skeleton
+    spriteSheet: {fileID: 2800000, guid: 2b3e9c5e13734ad4baf4267626fa49f1, type: 3}
+    cellSize: 100
+    pixelsPerUnit: 20
+    visualScale: 1.18
+    isBoss: 1
+    minFloor: 5
+    baseHP: 55
+    minAttack: 11
+    maxAttack: 15
+    minDefend: 7
+    maxDefend: 11
+    behavior: 3
+    idleRow: 0
+    idleFrames: 6
+    attackRow: 3
+    attackFrames: 12
+    hurtRow: 5
+    hurtFrames: 4
+    dieRow: 6
+    dieFrames: 4
+  attackIntentSprite: {fileID: 21300000, guid: 7ec086ed147d7dc4494e6556918662ce, type: 3}
+  defendIntentSprite: {fileID: 21300000, guid: bc72adeb9b3d7d24eb37920e4f5dee2a, type: 3}
+  arrowHeadSprite: {fileID: 21300000, guid: 88a54bc82808442409ec143166854538, type: 3}
+  manaOrbSprite: {fileID: 21300000, guid: b8df7b1c16dfa754fbd0a3c4632f44e1, type: 3}
+  cardBackSprite: {fileID: 21300000, guid: 9dbea3319e3cbd04d920759e23a3f52c, type: 3}
+  hitEffectPrefab: {fileID: 3390346296811868097, guid: 2ce5f651affb8974397073e5c47340f1, type: 3}
+  medievalUiTexture: {fileID: 2800000, guid: c50aa43f2758b6047bcf42c4548050d1, type: 3}
+  cozyUiTexture: {fileID: 2800000, guid: d61e62161acdbf549bb6b6ad8ad57127, type: 3}
+  manaOrbTexture: {fileID: 2800000, guid: b8df7b1c16dfa754fbd0a3c4632f44e1, type: 3}
+  slashArt: {fileID: 21300000, guid: a1f578620f5ef84488cef3c3dc2d2dd5, type: 3}
+  shieldArt: {fileID: 21300000, guid: 89bf7a2548b84f14491b75746b4637c7, type: 3}
+  fireballArt: {fileID: 21300000, guid: 24e12d13b4cf6f94bbbd61f43ecbafd4, type: 3}
+  iceWallArt: {fileID: 21300000, guid: f4ef286c43e3f9341b98740f588efce6, type: 3}
+  lightningSlashArt: {fileID: 21300000, guid: 1845eb18f0426094bbb4d662c20e603d, type: 3}
+  arrowRainArt: {fileID: 21300000, guid: d66ee63e98efde148b43534ef199e9e1, type: 3}
+  smallHealArt: {fileID: 21300000, guid: cac7a724f6be2fa438aac58a1fcee4d2, type: 3}
+  mediumHealArt: {fileID: 21300000, guid: e860b351bf061094ca4b65c34a1a477d, type: 3}
+  largeHealArt: {fileID: 21300000, guid: 2e3df574a1016974f9057e463b99fadd, type: 3}
+  healArt: {fileID: 21300000, guid: 4aae6414de506e94eacf0d866a8088b3, type: 3}

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,101 +9,169 @@ public class DeckManager : Singelton<DeckManager>
 
     [Header("References")]
     [SerializeField] private HandView handView;
+
     [Header("Hand Settings")]
-    public int maxHandSize = 10; // Batas maksimal kartu yang bisa dipegang
+    public int maxHandSize = 10;
 
-    // Tiga daftar utama untuk menyimpan wujud "hidup" dari kartu (Class Card, bukan CardData)
-    private List<Card> drawPile = new();
-    private List<Card> hand = new();
-    private List<Card> discardPile = new();
+    // Permanent deck for the entire Endless run (grows when player drafts reward cards!)
+    private readonly List<CardData> masterDeck = new List<CardData>();
 
-    private void Start()
+    // Live combat piles
+    private readonly List<Card> drawPile = new List<Card>();
+    private readonly List<Card> hand = new List<Card>();
+    private readonly List<Card> discardPile = new List<Card>();
+    private readonly List<Card> exhaustPile = new List<Card>();
+
+    public IReadOnlyList<CardData> MasterDeck => masterDeck;
+    public int DrawCount => drawPile.Count;
+    public int HandCount => hand.Count;
+    public int DiscardCount => discardPile.Count;
+    public int ExhaustCount => exhaustPile.Count;
+    public int MasterDeckCount => masterDeck.Count;
+
+    public event Action OnPilesChanged;
+
+    protected override void Awake()
     {
-        InitializeDeck();
+        base.Awake();
+        // Override buggy serialized maxHandSize=3 in lvl1.unity
+        if (maxHandSize < 10) maxHandSize = 10;
+        if (handView == null) handView = FindAnyObjectByType<HandView>();
     }
 
-    // Fungsi untuk menyusun dek di awal permainan
-    public void InitializeDeck()
+    public void StartNewRun(List<CardData> customStarterDeck = null)
     {
-        foreach (CardData data in startingDeckData)
+        masterDeck.Clear();
+
+        List<CardData> source = (customStarterDeck != null && customStarterDeck.Count > 0)
+            ? customStarterDeck
+            : startingDeckData;
+
+        if (source != null)
         {
-            // Mengubah CardData (statis) menjadi Card (dinamis) lalu dimasukkan ke Draw Pile
-            drawPile.Add(new Card(data));
+            for (int i = 0; i < source.Count; i++)
+            {
+                if (source[i] != null) masterDeck.Add(source[i]);
+            }
+        }
+
+        PrepareCombatDeck();
+    }
+
+    public void AddCardToMasterDeck(CardData newCard)
+    {
+        if (newCard == null) return;
+        masterDeck.Add(newCard);
+        OnPilesChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// Resets draw/hand/discard/exhaust piles from masterDeck for a fresh floor combat.
+    /// </summary>
+    public void PrepareCombatDeck()
+    {
+        if (handView == null) handView = FindAnyObjectByType<HandView>();
+        if (handView != null) handView.ClearHandImmediate();
+
+        drawPile.Clear();
+        hand.Clear();
+        discardPile.Clear();
+        exhaustPile.Clear();
+
+        if (masterDeck.Count == 0 && startingDeckData != null)
+        {
+            for (int i = 0; i < startingDeckData.Count; i++)
+            {
+                if (startingDeckData[i] != null) masterDeck.Add(startingDeckData[i]);
+            }
+        }
+
+        for (int i = 0; i < masterDeck.Count; i++)
+        {
+            if (masterDeck[i] != null) drawPile.Add(new Card(masterDeck[i]));
         }
 
         ShuffleDeck(drawPile);
-        Debug.Log($"Deck siap! Total kartu: {drawPile.Count}");
+        OnPilesChanged?.Invoke();
     }
-    // Fungsi utama untuk menarik kartu
+
     public void DrawCards(int amount)
     {
+        if (handView == null) handView = FindAnyObjectByType<HandView>();
+        if (CardViewCreator.Instance == null || handView == null) return;
+
+        bool drewAny = false;
+
         for (int i = 0; i < amount; i++)
         {
-            // 1. Cek apakah Draw Pile kosong?
             if (drawPile.Count == 0)
             {
-                // Jika Discard Pile juga kosong, hentikan penarikan (pemain kehabisan kartu)
-                if (discardPile.Count == 0)
-                {
-                    Debug.Log("Tidak ada kartu tersisa untuk ditarik!");
-                    return;
-                }
-
-                // Jika Draw Pile kosong tapi Discard Pile ada isinya, lakukan Reshuffle!
+                if (discardPile.Count == 0) break;
                 ReshuffleDiscardIntoDraw();
             }
 
-            // 2. Ambil kartu dari urutan paling atas (index 0)
             Card drawnCard = drawPile[0];
-            drawPile.RemoveAt(0); // Hapus dari Draw Pile
-            // 3. CEK KAPASITAS TANGAN
+            drawPile.RemoveAt(0);
+
             if (hand.Count >= maxHandSize)
             {
-                // TANGAN PENUH: Kartu langsung masuk ke Discard Pile tanpa dibuat visualnya
-                Debug.Log($"Tangan penuh! Kartu '{drawnCard.Title}' langsung dibuang ke Discard Pile.");
                 discardPile.Add(drawnCard);
-                
-                // Skip langkah pembuatan CardViews, lanjut ke iterasi berikutnya
-                continue; 
+                continue;
             }
-            hand.Add(drawnCard);  // Pindahkan data ke Hand
 
-            // 4. Panggil sistem UI buatanmu untuk memunculkan visualnya di layar
-            // Posisi awal (transform.position) bisa kamu atur di posisi DeckManager berada.
-            CardViews newCardView = CardViewCreator.Instance.CreateCardView(drawnCard, transform.position, Quaternion.identity);
+            hand.Add(drawnCard);
+            drewAny = true;
+
+            Vector3 spawnOrigin = new Vector3(-8.2f, -4.5f, 0f);
+            CardViews newCardView = CardViewCreator.Instance.CreateCardView(drawnCard, spawnOrigin, Quaternion.identity);
             StartCoroutine(handView.AddCard(newCardView));
         }
-    }
-    // Mekanik inti ala Slay the Spire: Daur ulang kartu
-    private void ReshuffleDiscardIntoDraw()
-    {
-        Debug.Log("Mengacak ulang Discard Pile ke Draw Pile...");
-        drawPile.AddRange(discardPile); // Pindahkan semua isi discard ke draw
-        discardPile.Clear();            // Kosongkan discard pile
-        ShuffleDeck(drawPile);          // Acak tumpukan yang baru
+
+        if (drewAny && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySFX("card_draw");
+        }
+
+        OnPilesChanged?.Invoke();
     }
 
-    // Algoritma untuk mengacak List (Fisher-Yates Shuffle)
+    private void ReshuffleDiscardIntoDraw()
+    {
+        drawPile.AddRange(discardPile);
+        discardPile.Clear();
+        ShuffleDeck(drawPile);
+    }
+
     private void ShuffleDeck(List<Card> deckToShuffle)
     {
         for (int i = 0; i < deckToShuffle.Count; i++)
         {
-            int randomIndex = Random.Range(i, deckToShuffle.Count);
+            int randomIndex = UnityEngine.Random.Range(i, deckToShuffle.Count);
             Card temp = deckToShuffle[i];
             deckToShuffle[i] = deckToShuffle[randomIndex];
             deckToShuffle[randomIndex] = temp;
         }
     }
-    // Fungsi untuk membuang kartu yang sudah dimainkan
+
     public void DiscardCard(Card cardToDiscard)
     {
-        // Pastikan kartu tersebut memang ada di tangan
+        if (cardToDiscard == null) return;
         if (hand.Contains(cardToDiscard))
         {
-            hand.Remove(cardToDiscard); // Hapus dari data tangan
-            discardPile.Add(cardToDiscard); // Masukkan ke data tumpukan buangan
-            
-            Debug.Log($"Kartu '{cardToDiscard.Title}' masuk ke Discard Pile. Total Discard: {discardPile.Count}");
+            hand.Remove(cardToDiscard);
+            discardPile.Add(cardToDiscard);
+            OnPilesChanged?.Invoke();
+        }
+    }
+
+    public void ExhaustCard(Card cardToExhaust)
+    {
+        if (cardToExhaust == null) return;
+        if (hand.Contains(cardToExhaust))
+        {
+            hand.Remove(cardToExhaust);
+            exhaustPile.Add(cardToExhaust);
+            OnPilesChanged?.Invoke();
         }
     }
 }

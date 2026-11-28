@@ -1,101 +1,148 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
 public class TurnManager : Singelton<TurnManager>
 {
-    // Status giliran saat ini
-    public enum TurnState { PlayerTurn, EnemyTurn }
-    public TurnState currentState;
+    public enum TurnState { Idle, PlayerTurn, EnemyTurn }
+    public TurnState currentState = TurnState.Idle;
 
-    private IEnumerator Start()
+    public event Action<TurnState> OnTurnStateChanged;
+
+    private Coroutine activeRoutine;
+
+    public void BeginCombat()
     {
-        // Tunggu sebentar agar objek termuat sepenuhnya
-        yield return new WaitForSeconds(0.1f); 
-        
-        // --- TAMBAHKAN BAGIAN INI ---
-        // Suruh semua musuh memikirkan aksi pertamanya di awal game
-        EnemyBrain[] enemies = FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None);
-        foreach (EnemyBrain enemy in enemies)
-        {
-            if (enemy != null) enemy.GenerateNextIntent();
-        }
-        // ---------------------------
+        StopCombat();
+        activeRoutine = StartCoroutine(BeginCombatRoutine());
+    }
 
-        // Setelah aman, baru mulai giliran pemain
+    public void StopCombat()
+    {
+        if (activeRoutine != null)
+        {
+            StopCoroutine(activeRoutine);
+            activeRoutine = null;
+        }
+        currentState = TurnState.Idle;
+        OnTurnStateChanged?.Invoke(currentState);
+    }
+
+    private IEnumerator BeginCombatRoutine()
+    {
+        yield return new WaitForSeconds(0.35f);
+
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != RunState.Playing)
+        {
+            yield break;
+        }
+
+        EnemyBrain[] enemies = FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None);
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            if (enemies[i] != null && enemies[i].enabled)
+            {
+                enemies[i].RefreshIntentVisuals();
+            }
+        }
+
         StartPlayerTurn();
     }
 
     public void StartPlayerTurn()
     {
-        currentState = TurnState.PlayerTurn;
-        Debug.Log("--- GILIRAN PEMAIN DIMULAI ---");
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != RunState.Playing)
+        {
+            return;
+        }
 
-        // --- HAPUS SHIELD LAMA ---
         GameObject player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null) player.GetComponent<HealthManager>().ResetShield();
+        HealthManager playerHealth = player != null ? player.GetComponent<HealthManager>() : null;
+        if (playerHealth == null || !playerHealth.IsAlive) return;
 
-        // 1. Reset Mana (Panggil dari ManaManager milikmu)
+        currentState = TurnState.PlayerTurn;
+        OnTurnStateChanged?.Invoke(currentState);
+
+        playerHealth.ResetShield();
+
         if (ManaManager.Instance != null)
         {
             ManaManager.Instance.ResetMana();
         }
 
-        // 2. Tarik 5 kartu baru dari dek
         if (DeckManager.Instance != null)
         {
             DeckManager.Instance.DrawCards(5);
         }
+
+        if (EndlessRunUI.Instance != null)
+        {
+            EndlessRunUI.Instance.ShowBanner("YOUR TURN", GamePalette.GoldAccent, 0.9f);
+        }
     }
 
-    // Fungsi ini akan dipanggil oleh Tombol "End Turn" di UI
     public void EndPlayerTurn()
     {
-        // Jangan lakukan apa-apa jika ini bukan giliran pemain
         if (currentState != TurnState.PlayerTurn) return;
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != RunState.Playing) return;
 
-        Debug.Log("--- GILIRAN PEMAIN BERAKHIR ---");
-        
-        // 1. Sapu bersih kartu yang tersisa di tangan
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX("ui_click");
+
+        // Tick player debuffs at end of player turn
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null)
+        {
+            HealthManager ph = player.GetComponent<HealthManager>();
+            if (ph != null) ph.TickTurnEndStatuses();
+        }
+
         HandView handView = FindAnyObjectByType<HandView>();
         if (handView != null)
         {
             handView.ClearHand();
         }
 
-        // 2. Mulai giliran musuh
-        StartCoroutine(EnemyTurnRoutine());
+        activeRoutine = StartCoroutine(EnemyTurnRoutine());
     }
 
     private IEnumerator EnemyTurnRoutine()
     {
         currentState = TurnState.EnemyTurn;
-        Debug.Log("--- GILIRAN MUSUH DIMULAI ---");
+        OnTurnStateChanged?.Invoke(currentState);
 
-        // Cari semua musuh yang ada di scene (yang memiliki script EnemyBrain)
+        if (EndlessRunUI.Instance != null)
+        {
+            EndlessRunUI.Instance.ShowBanner("ENEMY TURN", GamePalette.CrimsonHP, 0.85f);
+        }
+
+        yield return new WaitForSeconds(0.45f);
+
         EnemyBrain[] enemies = FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None);
 
-        if (enemies.Length > 0)
+        for (int i = 0; i < enemies.Length; i++)
         {
-            // Suruh musuh menyerang satu per satu secara berurutan
-            foreach (EnemyBrain enemy in enemies)
+            if (GameManager.Instance != null && GameManager.Instance.CurrentState != RunState.Playing)
             {
-                if (enemy != null) // Pastikan musuhnya belum mati
+                yield break;
+            }
+
+            EnemyBrain enemy = enemies[i];
+            if (enemy != null && enemy.enabled)
+            {
+                HealthManager hm = enemy.GetComponent<HealthManager>();
+                if (hm != null && hm.IsAlive)
                 {
-                    // Tunggu sampai musuh ini selesai menyerang, baru lanjut ke musuh berikutnya
-                    yield return StartCoroutine(enemy.TakeTurn()); 
+                    yield return StartCoroutine(enemy.TakeTurn());
                 }
             }
         }
-        else
-        {
-            // Jika tidak ada musuh, tunggu sebentar saja
-            yield return new WaitForSeconds(1f);
-            Debug.Log("Tidak ada musuh di arena.");
-        }
-        
-        Debug.Log("--- GILIRAN MUSUH BERAKHIR ---");
 
-        // Setelah semua musuh selesai, kembalikan ke giliran pemain
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != RunState.Playing)
+        {
+            yield break;
+        }
+
+        yield return new WaitForSeconds(0.25f);
         StartPlayerTurn();
     }
 }
